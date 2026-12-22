@@ -4,7 +4,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scenes = $$('.scene'), layers = scenes.map(s => $$('.layer', s));
 $$('.words').forEach(w => $$(':scope > *', w).forEach((el, i) => el.style.setProperty('--i', i)));
 
-// ---- music: assets/music.mp3; the button hides itself if the file is missing
+// ---- music: the file named in each page's <audio>; the button hides itself if the file is missing
 const audio = $('#bgm'), musicBtn = $('.music'), noMusic = () => (musicBtn.hidden = true);
 audio.addEventListener('error', noMusic);
 if (audio.error) noMusic();
@@ -12,6 +12,12 @@ audio.addEventListener('play', () => musicBtn.classList.add('on'));
 audio.addEventListener('pause', () => musicBtn.classList.remove('on'));
 const play = () => audio.play().catch(() => {});
 musicBtn.addEventListener('click', () => (audio.paused ? play() : audio.pause()));
+// go quiet while the guest is in another app, and carry on when they come back
+let resume = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { resume = !audio.paused; audio.pause(); }
+  else if (resume) play();
+});
 
 // ---- camera: a soft spring follows the scroll position, flying through one scene's layers into the next
 const hanging = layers.map(ls => ls.map(l => !!$('.top', l)));
