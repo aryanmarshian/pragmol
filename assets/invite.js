@@ -51,7 +51,7 @@ let ticking = false, last;
 const STIFF = 5; // higher = camera catches up with the finger faster
 function glide(now) {
   const to = scrollY / innerHeight;
-  let dt = Math.min(0.1, (now - last) / 1000); last = now;
+  let dt = Math.min(0.3, (now - last) / 1000); last = now;
   for (; dt > 0; dt -= 0.01) {
     const h = Math.min(0.01, dt);
     speed += (STIFF * STIFF * (to - cam) - 2 * STIFF * speed) * h;
