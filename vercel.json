@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/742", "destination": "/shaadi-7q2m9k/index.html" },
-    { "source": "/386", "destination": "/mehndi-haldi-4x8n3p/index.html" }
+    { "source": "/742/", "destination": "/shaadi-7q2m9k/index.html" },
+    { "source": "/386", "destination": "/mehndi-haldi-4x8n3p/index.html" },
+    { "source": "/386/", "destination": "/mehndi-haldi-4x8n3p/index.html" }
   ]
 }
