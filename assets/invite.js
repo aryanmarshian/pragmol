@@ -1,4 +1,5 @@
 const body = document.body, $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const petals = $('.petals');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scenes = $$('.scene'), layers = scenes.map(s => $$('.layer', s));
 $$('.words').forEach(w => $$(':scope > *', w).forEach((el, i) => el.style.setProperty('--i', i)));
@@ -12,41 +13,74 @@ audio.addEventListener('pause', () => musicBtn.classList.remove('on'));
 const play = () => audio.play().catch(() => {});
 musicBtn.addEventListener('click', () => (audio.paused ? play() : audio.pause()));
 
-// ---- camera: scroll position flies through the layers of one scene into the next
-let intro = body.classList.contains('locked') ? -1 : 0, current = -1;
+// ---- camera: a soft spring follows the scroll position, flying through one scene's layers into the next
+const hanging = layers.map(ls => ls.map(l => !!$('.top', l)));
+const words = scenes.map(s => $('.words', s));
+let intro = body.classList.contains('locked') ? -1 : 0, current = null, cam = scrollY / innerHeight, speed = 0;
 const step = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 function draw() {
-  const pos = scrollY / innerHeight;
   scenes.forEach((s, i) => {
-    let t = pos - i;
-    if (i === 0 && intro < 0) t = intro;
-    const hidden = t <= -1 && !(i === 0) || t >= 0.98;
+    const t = i === 0 && intro < 0 ? intro : cam - i;
+    const hidden = (t <= -1 && i > 0) || t >= 0.98;
     s.classList.toggle('off', hidden);
     if (hidden) return;
-    s.style.opacity = 1 - step(0.4, 0.92, t);
-    if (!calm) layers[i].forEach(l => {
-      const z = +l.dataset.z;
-      l.style.transform = `scale(${1 + z * 0.09 * Math.min(1, 1 + t) + (t > 0 ? t * t * z * 2.6 : 0)})`;
+    // nearest things pass first, the sky dissolves last, so two scenes are never drawn over each other
+    s.style.opacity = 1 - step(0.45, 0.95, t);
+    words[i].style.opacity = t < 0 && i > 0 ? 1 - step(0.14, 0.4, -t) : 1 - step(0.06, 0.34, t);
+    if (calm) return;
+    words[i].style.transform = t > 0 ? `translateY(${-t * 14}%)` : '';
+    layers[i].forEach((l, k) => {
+      const z = +l.dataset.z, a = Math.max(0.06, 0.42 - 0.25 * z);
+      const rise = t < 0 && i > 0 ? t * t * z * 9 * (hanging[i][k] ? -1 : 1) : 0;
+      l.style.opacity = 1 - step(a, a + 0.34, t);
+      l.style.transform = `translateY(${rise}%) scale(${1 + z * 0.09 * Math.min(1, 1 + t) + (t > 0 ? t * t * z * 1.7 : 0)})`;
     });
   });
-  const now = intro < -0.35 ? -1 : Math.round(pos);
-  if (now !== current) {
-    current = now;
-    scenes.forEach((s, i) => { s.classList.toggle('on', i === now); s.classList.toggle('far', Math.abs(i - Math.max(0, now)) > 1); });
-    const cols = scenes[Math.max(0, now)].dataset.petals.split(' ');
-    petals.hidden = !cols[0];
+  const near = intro < -0.35 ? -1 : Math.round(cam);
+  // a scene's words and walk-ons start only once it has nearly arrived
+  scenes.forEach((s, i) => s.classList.toggle('on', i === near && (s.classList.contains('on') || Math.abs(cam - i) < 0.3)));
+  if (near !== current) {
+    current = near;
+    const cols = scenes[Math.max(0, near)].dataset.petals.split(' ');
+    petals.style.opacity = cols[0] ? 1 : 0;
     if (cols[0]) cols.forEach((c, i) => petals.style.setProperty('--c' + i, c));
-    if (now > 0) body.classList.add('moved');
+    if (near > 0) body.classList.add('moved');
   }
 }
-let queued = false;
-const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } };
-// layers are only promoted to the GPU while they move; sixteen idle full-screen layers cost far too much per frame
-let rest;
-const moving = () => { body.classList.add('flying'); clearTimeout(rest); rest = setTimeout(() => body.classList.remove('flying'), 250); };
-addEventListener('scroll', () => { moving(); queue(); }, { passive: true });
+let ticking = false, last;
+const STIFF = 5; // higher = camera catches up with the finger faster
+function glide(now) {
+  const to = scrollY / innerHeight;
+  let dt = Math.min(0.1, (now - last) / 1000); last = now;
+  for (; dt > 0; dt -= 0.01) {
+    const h = Math.min(0.01, dt);
+    speed += (STIFF * STIFF * (to - cam) - 2 * STIFF * speed) * h;
+    cam += speed * h;
+  }
+  const still = Math.abs(to - cam) < 0.0005 && Math.abs(speed) < 0.002;
+  if (still || calm) { cam = to; speed = 0; }
+  draw();
+  if (still || calm) ticking = false;
+  else requestAnimationFrame(glide);
+}
+const queue = () => { if (!ticking) { ticking = true; last = performance.now(); requestAnimationFrame(glide); } };
+addEventListener('scroll', queue, { passive: true });
 addEventListener('resize', queue);
-const go = i => scrollTo({ top: i * innerHeight, behavior: calm ? 'auto' : 'smooth' });
+const go = i => scrollTo({ top: Math.min(scenes.length - 1, Math.max(0, i)) * innerHeight, behavior: 'instant' }); // the spring does the easing
+
+// mouse and trackpad: one scroll gesture moves one scene (a single wheel notch is too short to pass a snap point)
+let wheelAt = 0, wheelSize = 0, steppedAt = 0;
+addEventListener('wheel', e => {
+  if (e.ctrlKey) return; // pinch zoom
+  e.preventDefault();
+  if (body.classList.contains('locked')) return;
+  const now = performance.now(), size = Math.abs(e.deltaY);
+  const fresh = now - wheelAt > 150 || size > wheelSize * 1.5; // otherwise it is the trackpad coasting
+  wheelAt = now; wheelSize = size;
+  if (!size || !fresh || now - steppedAt < 700) return;
+  steppedAt = now;
+  go(Math.round(scrollY / innerHeight) + Math.sign(e.deltaY));
+}, { passive: false });
 $('.swipe').addEventListener('click', () => go(1));
 scenes.forEach((s, i) => s.addEventListener('focusin', e => { if (e.target.matches(':focus-visible') && i !== current) go(i); }));
 
@@ -58,7 +92,6 @@ $('.enter').addEventListener('click', () => {
   const t0 = performance.now(), dur = calm ? 1 : 2700;
   (function fly(now) {
     const k = Math.min(1, Math.max(0, (now - t0) / dur));
-    moving();
     intro = k < 1 ? -(1 - k) * (1 - k) : 0;
     draw();
     if (k < 1) return requestAnimationFrame(fly);
@@ -68,7 +101,7 @@ $('.enter').addEventListener('click', () => {
 }, { once: true });
 
 // ---- petals drift in the colours of whichever scene is showing
-const petals = $('.petals'), R = (a, b) => a + Math.random() * (b - a);
+const R = (a, b) => a + Math.random() * (b - a);
 if (!calm) for (let i = 0; i < 16; i++) {
   const p = document.createElement('i'), d = R(11, 20);
   p.style.cssText = `left:${R(0, 100)}%;--d:${d}s;--w8:${-R(0, d)}s;--m:${R(-60, 60)}px;--r:${R(200, 700)}deg;--k:${R(7, 14)};background:var(--c${i % 3})`;
