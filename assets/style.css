@@ -158,3 +158,13 @@ h2{font-size:calc(54*var(--u));line-height:1.15;margin-bottom:calc(6*var(--u))}
   .rig{translate:0 0}
   .birds,.lantern{display:none!important}
 }
+
+/* haldi: a warm sun behind the words, a small heading in Hindi, and a note under the directions */
+.sun{position:absolute;left:50%;top:calc(30*var(--u));width:calc(360*var(--u));aspect-ratio:1;margin-left:calc(-180*var(--u));border-radius:50%;
+  background:radial-gradient(circle,#fff6d6 0,#fde9a8cc 32%,#f9d77a55 55%,transparent 70%);animation:glow 6s ease-in-out infinite alternate}
+@keyframes glow{to{transform:scale(1.06);opacity:.85}}
+.kicker{font-family:"Tiro Devanagari Hindi",serif;font-size:calc(19*var(--u));letter-spacing:.04em;opacity:.85;margin-bottom:calc(-4*var(--u))}
+.divider{display:flex;align-items:center;justify-content:center;gap:calc(10*var(--u));margin-top:calc(18*var(--u));font-size:calc(18*var(--u));color:#c7701f}
+.divider span{width:calc(56*var(--u));height:calc(1.2*var(--u));background:linear-gradient(90deg,transparent,currentColor)}
+.divider span:last-child{background:linear-gradient(90deg,currentColor,transparent)}
+.note{margin-top:calc(8*var(--u));font-style:italic;font-size:calc(19*var(--u));line-height:1.4}
