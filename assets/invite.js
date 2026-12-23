@@ -2,6 +2,8 @@ const body = document.body, $ = (q, el = document) => el.querySelector(q), $$ = 
 const petals = $('.petals');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const scenes = $$('.scene'), layers = scenes.map(s => $$('.layer', s));
+// one scene per scroll stop; phones change the window height as the address bar hides, so measure a stop instead
+const stopH = () => $('.stop').offsetHeight || innerHeight;
 $$('.words').forEach(w => $$(':scope > *', w).forEach((el, i) => el.style.setProperty('--i', i)));
 
 // ---- music: the file named in each page's <audio>; the button hides itself if the file is missing
@@ -22,7 +24,7 @@ document.addEventListener('visibilitychange', () => {
 // ---- camera: a soft spring follows the scroll position, flying through one scene's layers into the next
 const hanging = layers.map(ls => ls.map(l => !!$('.top', l)));
 const words = scenes.map(s => $('.words', s));
-let intro = body.classList.contains('locked') ? -1 : 0, current = null, cam = scrollY / innerHeight, speed = 0;
+let intro = body.classList.contains('locked') ? -1 : 0, current = null, cam = scrollY / stopH(), speed = 0;
 const step = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 function draw() {
   scenes.forEach((s, i) => {
@@ -57,7 +59,7 @@ function draw() {
 let ticking = false, last;
 const STIFF = 5; // higher = camera catches up with the finger faster
 function glide(now) {
-  const to = scrollY / innerHeight;
+  const to = scrollY / stopH();
   let dt = Math.min(0.3, (now - last) / 1000); last = now;
   for (; dt > 0; dt -= 0.01) {
     const h = Math.min(0.01, dt);
@@ -73,7 +75,7 @@ function glide(now) {
 const queue = () => { if (!ticking) { ticking = true; last = performance.now(); requestAnimationFrame(glide); } };
 addEventListener('scroll', queue, { passive: true });
 addEventListener('resize', queue);
-const go = i => scrollTo({ top: Math.min(scenes.length - 1, Math.max(0, i)) * innerHeight, behavior: 'instant' }); // the spring does the easing
+const go = i => scrollTo({ top: Math.min(scenes.length - 1, Math.max(0, i)) * stopH(), behavior: 'instant' }); // the spring does the easing
 
 // mouse and trackpad: one scroll gesture moves one scene (a single wheel notch is too short to pass a snap point)
 let wheelAt = 0, wheelSize = 0, steppedAt = 0;
@@ -86,7 +88,7 @@ addEventListener('wheel', e => {
   wheelAt = now; wheelSize = size;
   if (!size || !fresh || now - steppedAt < 700) return;
   steppedAt = now;
-  go(Math.round(scrollY / innerHeight) + Math.sign(e.deltaY));
+  go(Math.round(scrollY / stopH()) + Math.sign(e.deltaY));
 }, { passive: false });
 // the Next button moves one scene on, shows where you are, and hides on the last one
 const nextBtn = $('.swipe'), dots = $('.dots', nextBtn);
@@ -97,7 +99,7 @@ function markNext(i) {
   nextBtn.classList.toggle('last', i >= scenes.length - 1);
 }
 nextBtn.addEventListener('click', () => {
-  const i = Math.min(scenes.length - 1, Math.round(scrollY / innerHeight) + 1);
+  const i = Math.min(scenes.length - 1, Math.round(scrollY / stopH()) + 1);
   markNext(i);
   nextBtn.classList.add('busy'); // one scene per tap, even on a quick double tap
   setTimeout(() => nextBtn.classList.remove('busy'), 900);

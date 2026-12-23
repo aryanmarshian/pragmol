@@ -99,27 +99,24 @@ h2{font-size:calc(54*var(--u));line-height:1.15;margin-bottom:calc(6*var(--u))}
 .petals i{position:absolute;top:-3%;width:calc(var(--k)*var(--u));aspect-ratio:1/1.15;border-radius:80% 10% 75% 45%;opacity:.85;transition:background-color 1.2s;animation:fall var(--d) linear var(--w8) infinite}
 @keyframes fall{25%{transform:translate(var(--m),27svh) rotate(calc(var(--r)*.25)) rotateX(50deg)}50%{transform:translate(0,54svh) rotate(calc(var(--r)*.5)) rotateX(0)}75%{transform:translate(var(--m),81svh) rotate(calc(var(--r)*.75)) rotateX(55deg)}to{transform:translate(0,108svh) rotate(var(--r))}}
 
-/* Next button: progress dots, label and an arrow disc, tinted to the scene on show */
-.swipe{--bg:#7d2a41;--fg:#fff6e6;position:absolute;left:0;right:0;bottom:calc(20*var(--u));z-index:55;width:max-content;min-height:48px;margin:auto;
-  padding:calc(7*var(--u)) calc(7*var(--u)) calc(7*var(--u)) calc(20*var(--u));display:flex;align-items:center;gap:calc(14*var(--u));
-  border:1px solid color-mix(in srgb,var(--fg) 35%,transparent);border-radius:99px;background:var(--bg);color:var(--fg);cursor:pointer;pointer-events:auto;
-  font:calc(20*var(--u))/1 Marcellus,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;-webkit-tap-highlight-color:transparent;
-  box-shadow:0 calc(6*var(--u)) calc(22*var(--u)) #2a0f1c40,inset 0 0 0 calc(3*var(--u)) color-mix(in srgb,var(--bg) 70%,#fff 30%);
-  transition:opacity .45s,translate .45s,background-color .8s,color .8s,scale .15s}
-.swipe:active{scale:.95}
-.swipe .dots{display:flex;gap:calc(6*var(--u))}
-.swipe .dots i{width:calc(7*var(--u));height:calc(7*var(--u));border-radius:99px;background:currentColor;opacity:.35;transition:width .5s,opacity .5s}
-.swipe .dots i.on{width:calc(20*var(--u));opacity:1}
-.swipe .lbl{padding-left:calc(14*var(--u));border-left:1px solid color-mix(in srgb,var(--fg) 35%,transparent)}
-.swipe .arr{display:grid;place-items:center;width:calc(40*var(--u));height:calc(40*var(--u));min-width:34px;min-height:34px;border-radius:50%;background:var(--fg);color:var(--bg)}
-.swipe .arr svg{width:55%;height:55%;animation:nudge 1.6s ease-in-out infinite}
-@keyframes nudge{50%{translate:calc(3*var(--u)) 0}}
+/* Next: a quiet word over a slow flowing wave, in the colour of the scene on show */
+.swipe{--fg:#6d2038;position:absolute;left:0;right:0;bottom:calc(16*var(--u));z-index:55;width:max-content;min-width:88px;min-height:52px;margin:auto;padding:calc(6*var(--u)) calc(22*var(--u));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2*var(--u));border:0;border-radius:99px;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;
+  background:color-mix(in srgb,#fff8ee 38%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--fg);
+  font:italic calc(20*var(--u))/1 Marcellus,Georgia,serif;letter-spacing:.14em;transition:opacity .5s,color .8s,background-color .8s}
+.swipe .lbl{opacity:.9}
+.swipe .wave{width:calc(52*var(--u));height:calc(9*var(--u));overflow:hidden}
+.swipe .wave path{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;opacity:.75;animation:wave 2.4s linear infinite}
+@keyframes wave{to{transform:translateX(-30px)}}
+.swipe .dots{display:flex;gap:calc(5*var(--u));margin-top:calc(3*var(--u))}
+.swipe .dots i{width:calc(4*var(--u));height:calc(4*var(--u));border-radius:50%;background:currentColor;opacity:.3;transition:opacity .5s}
+.swipe .dots i.on{opacity:.9}
+.swipe:active{opacity:.6}
 .swipe.busy{pointer-events:none}
-.swipe[data-tone=sage],.swipe[data-tone=mehndi]{--bg:#355c47}
-.swipe[data-tone=haldi]{--bg:#8c3a1a}
-.swipe[data-tone=baraat]{--bg:#7d2a41}
-.swipe[data-tone=mandap]{--bg:#f0cf8a;--fg:#4b1d33}
-.locked .swipe,.swipe.last{opacity:0;translate:0 calc(12*var(--u));pointer-events:none}
+.swipe[data-tone=sage],.swipe[data-tone=mehndi]{--fg:#2c4c3b}
+.swipe[data-tone=haldi]{--fg:#74290f}
+.swipe[data-tone=mandap]{--fg:#fff3e0;background:color-mix(in srgb,#4b1d33 30%,transparent)}
+.locked .swipe,.swipe.last{opacity:0;pointer-events:none}
 .small{font-size:calc(17*var(--u));margin-top:calc(6*var(--u));letter-spacing:.02em;opacity:.85}
 
 /* ---------- the arch you walk through ---------- */
