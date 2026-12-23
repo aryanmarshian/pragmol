@@ -169,3 +169,10 @@ h2{font-size:calc(54*var(--u));line-height:1.15;margin-bottom:calc(6*var(--u))}
 .divider span:last-child{background:linear-gradient(90deg,currentColor,transparent)}
 .note{margin-top:calc(8*var(--u));font-style:italic;font-size:calc(19*var(--u));line-height:1.4}
 .mehndi h2,.haldi h2{font-size:calc(46*var(--u))}
+/* mehndi: a tighter block so the green note fits above the trees */
+.mehndi h2{font-size:calc(42*var(--u));margin-bottom:calc(2*var(--u))}
+.mehndi .big{font-size:calc(22*var(--u))}
+.mehndi .words > p:not(.big):not(.note):not(.divider){font-size:calc(18*var(--u))}
+.mehndi .btn{margin-top:calc(10*var(--u));padding:calc(8*var(--u)) calc(22*var(--u));font-size:calc(18*var(--u))}
+.mehndi .divider{margin-top:calc(10*var(--u));color:#6f8f4e;font-size:calc(14*var(--u))}
+.mehndi .note{margin-top:calc(4*var(--u));font-size:calc(17*var(--u))}
