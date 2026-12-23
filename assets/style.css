@@ -99,10 +99,13 @@ h2{font-size:calc(54*var(--u));line-height:1.15;margin-bottom:calc(6*var(--u))}
 .petals i{position:absolute;top:-3%;width:calc(var(--k)*var(--u));aspect-ratio:1/1.15;border-radius:80% 10% 75% 45%;opacity:.85;transition:background-color 1.2s;animation:fall var(--d) linear var(--w8) infinite}
 @keyframes fall{25%{transform:translate(var(--m),27svh) rotate(calc(var(--r)*.25)) rotateX(50deg)}50%{transform:translate(0,54svh) rotate(calc(var(--r)*.5)) rotateX(0)}75%{transform:translate(var(--m),81svh) rotate(calc(var(--r)*.75)) rotateX(55deg)}to{transform:translate(0,108svh) rotate(var(--r))}}
 
-.swipe{position:absolute;left:0;right:0;bottom:calc(14*var(--u));z-index:55;width:calc(46*var(--u));height:calc(46*var(--u));margin:auto;border-radius:50%;background:#fff6e6e6;color:#7d2a41;display:grid;place-items:center;border:0;cursor:pointer;pointer-events:auto;transition:opacity .5s;animation:nudge 1.5s ease-in-out infinite}
-.swipe svg{width:46%}
-@keyframes nudge{50%{translate:0 calc(-7*var(--u))}}
-.locked .swipe,.moved .swipe{opacity:0;pointer-events:none}
+.swipe{position:absolute;left:0;right:0;bottom:calc(18*var(--u));z-index:55;width:max-content;min-height:44px;margin:auto;padding:calc(10*var(--u)) calc(20*var(--u)) calc(10*var(--u)) calc(28*var(--u));border-radius:99px;
+  background:#fff6e6f0;color:#7d2a41;display:flex;align-items:center;gap:calc(4*var(--u));border:0;cursor:pointer;pointer-events:auto;font:calc(21*var(--u))/1.2 Marcellus,Georgia,serif;letter-spacing:.04em;
+  box-shadow:0 calc(4*var(--u)) calc(18*var(--u)) #3a1a2b33;transition:opacity .5s}
+.swipe svg{width:calc(22*var(--u));height:calc(22*var(--u))}
+.swipe:not(.last) svg{animation:nudge 1.5s ease-in-out infinite}
+@keyframes nudge{50%{translate:calc(4*var(--u)) 0}}
+.locked .swipe,.swipe.last{opacity:0;pointer-events:none}
 
 /* ---------- the arch you walk through ---------- */
 .gate{position:absolute;inset:0;z-index:50}
