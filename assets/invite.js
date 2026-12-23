@@ -51,7 +51,7 @@ function draw() {
     petals.style.opacity = cols[0] ? 1 : 0;
     if (cols[0]) cols.forEach((c, i) => petals.style.setProperty('--c' + i, c));
     if (near > 0) body.classList.add('moved');
-    nextBtn.classList.toggle('last', near >= scenes.length - 1);
+    markNext(Math.max(0, near));
   }
 }
 let ticking = false, last;
@@ -88,9 +88,21 @@ addEventListener('wheel', e => {
   steppedAt = now;
   go(Math.round(scrollY / innerHeight) + Math.sign(e.deltaY));
 }, { passive: false });
-// the Next button moves one scene on, and hides on the last one
-const nextBtn = $('.swipe');
-nextBtn.addEventListener('click', () => go(Math.round(scrollY / innerHeight) + 1));
+// the Next button moves one scene on, shows where you are, and hides on the last one
+const nextBtn = $('.swipe'), dots = $('.dots', nextBtn);
+scenes.forEach(() => dots.append(document.createElement('i')));
+function markNext(i) {
+  $$('i', dots).forEach((d, k) => d.classList.toggle('on', k === i));
+  nextBtn.dataset.tone = scenes[i].classList[1];
+  nextBtn.classList.toggle('last', i >= scenes.length - 1);
+}
+nextBtn.addEventListener('click', () => {
+  const i = Math.min(scenes.length - 1, Math.round(scrollY / innerHeight) + 1);
+  markNext(i);
+  nextBtn.classList.add('busy'); // one scene per tap, even on a quick double tap
+  setTimeout(() => nextBtn.classList.remove('busy'), 900);
+  go(i);
+});
 scenes.forEach((s, i) => s.addEventListener('focusin', e => { if (e.target.matches(':focus-visible') && i !== current) go(i); }));
 
 // ---- walk through the arch
